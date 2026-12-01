@@ -11,8 +11,8 @@
 
 ```mermaid
 flowchart LR
-    iPhone["iPhone<br/>ヘルスケア<br/>↓<br/>ショートカット<br/>"] -->|"歩数 Webhook"| Worker["workers"]
-    Worker -->|"進行・ガイド依頼"| Dify["Dify<br/>(ルート進行/AI観光ガイド)"]
+    iPhone["<b>iPhone</b><br/>ショートカット"] -->|"歩数 Webhook"| Worker["workers"]
+    Worker -->|"進行・ガイド依頼"| Dify["<b>Dify</b><br/>(ルート進行/AI観光ガイド)"]
 ```
 
 ## 設計メモ・今後追記したい項目
