@@ -1,6 +1,6 @@
-# HamLab 全体アーキテクチャ
+# はむラボ 全体アーキテクチャ
 
-HamLab は **Cloudflare Workers** をエッジ実行基盤とし、**Dify**（AI ワークフロー/RAG）、**Cloudflare KV**（状態・嗜好・キャッシュ保存）、**Discord**（対話・通知・ボタン UI）を組み合わせて構成された個人エコシステムです。
+はむラボは、**Cloudflare Workers** をエッジ実行基盤とし、**Dify**（AI ワークフロー・RAG）、**Cloudflare KV**（状態・嗜好・キャッシュ保存）、**Discord**（対話・通知・ボタン UI）を組み合わせて構成された個人開発エコシステムです。
 
 ## システム構成図
 
@@ -33,7 +33,7 @@ flowchart TB
 ## 主要コンポーネントと役割
 
 | 領域 | 主な技術・サービス | 役割 |
-| --- | --- | --- |
+| :--- | :--- | :--- |
 | エッジ実行基盤 | Cloudflare Workers (TypeScript) | Discord Interaction の署名検証・応答、Webhook 受信、Cron 定期実行、各 API の集約 |
 | データストア | Cloudflare KV | 会話コンテキスト、ボタン操作のフィードバック嗜好、進捗や状態データの軽量保存 |
 | AI / RAG | Dify | プロンプト／ワークフロー管理、ナレッジベース（RAG）検索、記事スコアリングや案内文生成 |
