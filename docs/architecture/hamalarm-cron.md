@@ -11,13 +11,8 @@
 
 ```mermaid
 flowchart LR
-    Cron["Cloudflare Cron Triggers"] --> Worker["Workers (handleTasks.ts)"]
-    GTasks["Google Tasks API"] <--> Worker
-    RSS["RSS Feeds (直近2時間ニュース)"] --> Worker
-    KV["KV (NEWS_SEEN_IDS / HEALTH_TRAVEL_STATE)"] <--> Worker
-    Worker -->|"通知 + ボタン送信"| Discord["Discord"]
-    Discord -->|"ボタン押下 (Interaction)"| Worker
-    Worker -->|"完了反映 / ご褒美表示"| Discord
+    Input["歩数連携<br/>(Garmin / iOS → ショートカット → Worker)"] -->|"累積歩数で進行計算"| Route["ルート進行<br/>(東海道五十三次など)"]
+    Route <-->|"到着エリア情報 / ガイド反映"| AI["AI 観光・グルメガイド"]
 ```
 
 ## ストレッチご褒美の仕組み（Dify 削減対応）
