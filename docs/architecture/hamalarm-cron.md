@@ -11,8 +11,27 @@
 
 ```mermaid
 flowchart LR
-    Input["歩数連携<br/>(Garmin / iOS → ショートカット → Worker)"] -->|"累積歩数で進行計算"| Route["ルート進行<br/>(東海道五十三次など)"]
-    Route <-->|"到着エリア情報 / ガイド反映"| AI["AI 観光・グルメガイド"]
+    subgraph iPhone["iPhone"]
+        direction TB
+        Health["ヘルスケア"]
+        Shortcut["ショートカット"]
+        Health --> Shortcut
+    end
+
+    Worker["workers"]
+
+    subgraph Dify["Dify"]
+        direction TB
+        Route["ルート進行"]
+        Guide["AI観光ガイド"]
+        Route --> Guide
+    end
+
+    Discord["Discord"]
+
+    Shortcut -->|"歩数 Webhook"| Worker
+    Worker -->|"進行・ガイド生成依頼"| Route
+    Guide -->|"ガイド配信"| Discord
 ```
 
 ## ストレッチご褒美の仕組み（Dify 削減対応）
