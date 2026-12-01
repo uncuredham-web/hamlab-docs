@@ -7,7 +7,7 @@
 - **主な役割:** ニュース記事の収集とスコアリング、Discord ボタン（興味あり / 興味なし）による嗜好フィードバックの KV 保存
 - **構成要素:** Cloudflare Cron Triggers / Cloudflare Workers / Dify / Cloudflare KV / Discord
 
-## 処理フロー（たたき台）
+## 処理フロー
 
 ```mermaid
 flowchart TB

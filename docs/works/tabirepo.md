@@ -7,16 +7,12 @@
 - **歩数連携:** Garmin vivosmart / iOS ヘルスケア / iPhone ショートカット Webhook
 - **ルート例:** 東海道五十三次（東京・日本橋 → 京都・三条大橋）
 
-## 進行イメージ（たたき台）
+## 進行イメージ
 
 ```mermaid
 flowchart LR
-    Health["ヘルスケア"] --> Shortcut["ショートカット"]
-    Shortcut -->|"歩数 Webhook"| Worker["workers"]
-
-    Worker -.->|"進行・ガイド依頼"| Route["ルート進行"]
-    Route --> Guide["AI観光ガイド"]
-    Guide -->|"配信"| Discord["Discord"]
+    iPhone["iPhone<br/>(ヘルスケア / ショートカット)"] -->|"歩数 Webhook"| Worker["workers"]
+    Worker -->|"進行・ガイド依頼"| Dify["Dify<br/>(ルート進行 / AI観光ガイド)"]
 ```
 
 ## 設計メモ・今後追記したい項目

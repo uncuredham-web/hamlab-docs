@@ -8,7 +8,7 @@
 - **レアリティ制限:** Common / Uncommon / Rare / Legend
 - **主な構成:** `builder.html` / `arena.html` / `battleRules.js` / `sample_golem_master.csv`
 
-## 画面・モジュール構成（たたき台）
+## 画面・モジュール構成
 
 | ファイル / 要素 | 役割 |
 | :--- | :--- |

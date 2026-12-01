@@ -7,7 +7,7 @@ Dify RAG と Cloudflare KV を連携させた、Discord 上の対話・長期記
 - **主な役割:** 雑談・相談対応、文脈や長期記憶の参照
 - **構成要素:** Cloudflare Workers / Cloudflare KV / Dify / Discord Bot API
 
-## 処理フロー（たたき台）
+## 処理フロー
 
 ```mermaid
 sequenceDiagram
