@@ -30,3 +30,7 @@ features:
     details: iPhone の歩数データ Webhook と連動し、東海道五十三次などの旅路と AI 観光ガイドを生成。
     link: /works/tabirepo
 ---
+
+## 更新履歴
+
+* **2026-12**: Dify Cloud の制限対応として、ストレッチ達成ご褒美の生成を Cloudflare Workers へ移管（直近2時間の未通知ニュース＋旅レポ文面フォールバックに変更）
