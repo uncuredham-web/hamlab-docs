@@ -11,27 +11,13 @@
 
 ```mermaid
 flowchart LR
-    subgraph iPhone["iPhone"]
-        direction TB
-        Health["ヘルスケア"]
-        Shortcut["ショートカット"]
-        Health --> Shortcut
-    end
-
-    Worker["workers"]
-
-    subgraph Dify["Dify"]
-        direction TB
-        Route["ルート進行"]
-        Guide["AI観光ガイド"]
-        Route --> Guide
-    end
-
-    Discord["Discord"]
-
-    Shortcut -->|"歩数 Webhook"| Worker
-    Worker -->|"進行・ガイド生成依頼"| Route
-    Guide -->|"ガイド配信"| Discord
+    Cron["Cloudflare Cron Triggers"] --> Worker["Workers (handleTasks.ts)"]
+    GTasks["Google Tasks API"] <--> Worker
+    RSS["RSS Feeds (直近2時間ニュース)"] --> Worker
+    KV["KV (NEWS_SEEN_IDS / HEALTH_TRAVEL_STATE)"] <--> Worker
+    Worker -->|"通知 + ボタン送信"| Discord["Discord"]
+    Discord -->|"ボタン押下 (Interaction)"| Worker
+    Worker -->|"完了反映 / ご褒美表示"| Discord
 ```
 
 ## ストレッチご褒美の仕組み（Dify 削減対応）

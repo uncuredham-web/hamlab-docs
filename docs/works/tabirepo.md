@@ -10,12 +10,26 @@
 ## 進行イメージ（たたき台）
 
 ```mermaid
-flowchart LR
-    Wearable["Garmin / iOS ヘルスケア"] --> Shortcut["iPhone ショートカット"]
-    Shortcut -->|"歩数 Webhook"| Backend["Worker"]
-    Backend -->|"累積歩数で進行計算"| Route["ルート進行<br/>(東海道五十三次など)"]
-    Route -->|"到着エリア情報"| AI["AI 観光・グルメガイド"]
-    AI -->|"ガイド反映"| Route
+flowchart TB
+    subgraph iPhone["iPhone"]
+        Health["ヘルスケア"]
+        Shortcut["ショートカット"]
+        Health --> Shortcut
+    end
+
+    Worker["workers"]
+
+    subgraph Dify["Dify"]
+        Route["ルート進行"]
+        Guide["AI観光ガイド"]
+        Route --> Guide
+    end
+
+    Discord["Discord"]
+
+    Shortcut -->|"歩数 Webhook"| Worker
+    Worker -->|"進行・ガイド生成依頼"| Route
+    Guide -->|"ガイド配信"| Discord
 ```
 
 ## 設計メモ・今後追記したい項目
