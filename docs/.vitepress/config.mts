@@ -8,11 +8,11 @@ export default withMermaid(
     description: 'Cloudflare Workers・Dify・Discordで構築した個人エコシステムと、自作ゲームの設計ドキュメント',
     base: '/hamlab-docs/',
     head: [
-      ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hamlab-docs/hamlab-icon.svg' }]
+      ['link', { rel: 'icon', type: 'image/png', href: '/hamlab-docs/hamlab-icon.png' }]
     ],
     themeConfig: {
       siteTitle: 'はむラボ',
-      logo: '/hamlab-icon.svg',
+      logo: '/hamlab-icon.png',
       nav: [
         { text: 'ホーム', link: '/' },
         { text: 'システム構成', link: '/architecture/overview' },
