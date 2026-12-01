@@ -12,10 +12,10 @@
 ```mermaid
 flowchart LR
     Wearable["Garmin / iOS ヘルスケア"] --> Shortcut["iPhone ショートカット"]
-    Shortcut -->|"歩数 Webhook 送信"| Backend["旅レポ バックエンド / Worker"]
-    Backend -->|"累積歩数に応じた進行計算"| Route["ルート進行 (例: 東海道五十三次)"]
-    Route -->|"到着宿場・エリア情報"| AI["AI 観光・グルメガイド生成"]
-    AI --> Route
+    Shortcut -->|"歩数 Webhook"| Backend["Worker"]
+    Backend -->|"累積歩数で進行計算"| Route["ルート進行<br/>(東海道五十三次など)"]
+    Route -->|"到着エリア情報"| AI["AI 観光・グルメガイド"]
+    AI -->|"ガイド反映"| Route
 ```
 
 ## 設計メモ・今後追記したい項目
