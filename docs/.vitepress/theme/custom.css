@@ -1,0 +1,113 @@
+/* Mermaid 図のサイズ調整と拡大表示モーダルのスタイル */
+.mermaid {
+  width: 100%;
+  overflow-x: auto;
+  padding: 12px 0;
+  cursor: zoom-in;
+  border-radius: 8px;
+  transition: box-shadow 0.2s ease;
+}
+
+.mermaid:hover {
+  box-shadow: 0 0 0 2px var(--vp-c-brand-soft);
+}
+
+.mermaid svg {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 640px;
+  height: auto !important;
+  display: block;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  .mermaid svg {
+    min-width: 480px;
+  }
+}
+
+.mermaid-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.mermaid-zoom-dialog {
+  width: min(96vw, 1320px);
+  height: min(90vh, 880px);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.mermaid-zoom-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  flex-wrap: wrap;
+}
+
+.mermaid-zoom-hint {
+  font-size: 13px;
+  color: var(--vp-c-text-2);
+}
+
+.mermaid-zoom-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mermaid-zoom-pct {
+  min-width: 48px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mermaid-zoom-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-c-border);
+  background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.mermaid-zoom-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  color: var(--vp-c-brand-1);
+}
+
+.mermaid-zoom-viewport {
+  flex: 1;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.mermaid-zoom-canvas {
+  transform-origin: top center;
+  transition: transform 0.15s ease;
+  cursor: zoom-in;
+  width: 100%;
+  max-width: 1100px;
+}
