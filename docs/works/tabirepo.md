@@ -10,26 +10,10 @@
 ## 進行イメージ（たたき台）
 
 ```mermaid
-flowchart TB
-    subgraph iPhone["iPhone"]
-        Health["ヘルスケア"]
-        Shortcut["ショートカット"]
-        Health --> Shortcut
-    end
-
-    Worker["workers"]
-
-    subgraph Dify["Dify"]
-        Route["ルート進行"]
-        Guide["AI観光ガイド"]
-        Route --> Guide
-    end
-
-    Discord["Discord"]
-
-    Shortcut -->|"歩数 Webhook"| Worker
-    Worker -->|"進行・ガイド生成依頼"| Route
-    Guide -->|"ガイド配信"| Discord
+flowchart LR
+    iPhone["iPhone<br/>(ヘルスケア / ショートカット)"] -->|"歩数 Webhook"| Worker["workers"]
+    Worker -->|"進行・ガイド依頼"| Dify["Dify<br/>(ルート進行 / AI観光ガイド)"]
+    Dify -->|"配信"| Discord["Discord"]
 ```
 
 ## 設計メモ・今後追記したい項目
