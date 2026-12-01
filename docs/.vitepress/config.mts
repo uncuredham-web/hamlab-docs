@@ -4,10 +4,15 @@ import { withMermaid } from 'vitepress-plugin-mermaid'
 export default withMermaid(
   defineConfig({
     lang: 'ja-JP',
-    title: 'Docs',
+    title: 'はむラボ',
     description: 'Cloudflare Workers・Dify・Discordで構築した個人エコシステムと、自作ゲームの設計ドキュメント',
     base: '/hamlab-docs/',
+    head: [
+      ['link', { rel: 'icon', type: 'image/svg+xml', href: '/hamlab-docs/hamlab-icon.svg' }]
+    ],
     themeConfig: {
+      siteTitle: 'はむラボ',
+      logo: '/hamlab-icon.svg',
       nav: [
         { text: 'ホーム', link: '/' },
         { text: 'システム構成', link: '/architecture/overview' },
@@ -19,14 +24,14 @@ export default withMermaid(
           items: [
             { text: '全体アーキテクチャ', link: '/architecture/overview' },
             { text: 'AI秘書「はまいさん」', link: '/architecture/hamai-bot' },
-            { text: '通知・タスク連携「はまらむさん」', link: '/architecture/hamalarm-cron' },
+            { text: '通知・連携「はまらむさん」', link: '/architecture/hamalarm-cron' },
             { text: 'ゲームニュース自動配信', link: '/architecture/game-news' }
           ]
         },
         {
           text: 'オリジナル作品・ゲーム',
           items: [
-            { text: 'ゴーレムバトル (golem_project)', link: '/works/golem-project' },
+            { text: 'ゴーレムバトル', link: '/works/golem-project' },
             { text: '歩数連動旅行「旅レポ」', link: '/works/tabirepo' }
           ]
         }

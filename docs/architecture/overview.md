@@ -52,5 +52,5 @@ flowchart TB
 - [AI秘書「はまいさん」](./hamai-bot)
 - [通知・タスク連携「はまらむさん」](./hamalarm-cron)
 - [ゲームニュース自動配信](./game-news)
-- [ゴーレムバトル (golem_project)](../works/golem-project)
+- [ゴーレムバトル](../works/golem-project)
 - [歩数連動旅行「旅レポ」](../works/tabirepo)
