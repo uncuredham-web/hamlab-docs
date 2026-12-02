@@ -1,43 +1,45 @@
 # 通知・タスク連携「はまらむさん」
 
-**Ham + Alarm** に由来する、定期通知・リマインダー・タスク連携ボットです。
+「はまらむさん（Ham + Alarm）」は、Cloudflare Workers の Cron Triggers と Discord Webhook / ボタン操作を組み合わせ、朝ブリーフィング・夜天気通知・ストレッチ通知・ゲームニュース配信などを自動実行する通知基盤です。
 
 ## 概要と目的
 
-- **主な役割:** 朝ブリーフィング（天気・傘/洗濯コメント・ストレッチ集計/登録・1週間予定・未完了Todo全件）および夜の天気通知の配信、Google Tasks / Google Calendar API 連携
-- **構成要素:** Cloudflare Cron Triggers / Cloudflare Workers / Google Tasks API / Google Calendar API / WeatherAPI / Discord Webhook API
+- **主な役割:** 朝の予定＆未完了Todoブリーフィング、夜の天気予報（固定幅テーブル・降水対応絵文字・傘/洗濯コメント）、2時間おきのストレッチ通知とボタン操作、ニュース配信
+- **構成要素:** Cloudflare Workers（Cron Triggers）/ Discord Webhook / Discord ボタン操作（`interactionHandler.ts`）/ Cloudflare KV（`CHAT_MEMORY`）/ Google Calendar API / Google Tasks API / 気象 API
+
+## 主な通知・連携の整理
+
+- **朝ブリーフィング・夜天気通知:** Dify 依存や不要なインタラクティブボタンを省き、Cloudflare Workers から直接 API を取得して Discord Webhook で送信する構成に統一しています。最初のメッセージでのみメンションを行い、夜天気では固定幅テーブル（` ```text `）と予報直下の傘・洗濯コメントで視認性を保ちます。
+- **Google Tasks 連携:** 直近1か月の制限を外して未完了タスクを全件取得する方式に変更しています。タスクの「開始日」欄を実質的な期限（API の `due`）として扱う運用に合わせ、ストレッチリスト（`STRETCH_LIST_ID`）の除外やデフォルトリスト接頭辞の省略にも対応しています。
+- **ストレッチ通知ボタン:** 達成・スキップボタン（`task_done_` / `task_skip_`）から Google Tasks の完了更新や KV ご褒美の消費を行います。
 
 ## 処理フロー
 
 ```mermaid
-flowchart LR
-    Cron["Cloudflare Cron Triggers"] --> Worker["Workers (morningBriefing.ts / weather.ts)"]
-    Weather["WeatherAPI (12時間予報)"] --> Worker
-    GTasks["Google Tasks API (ストレッチ・未完了Todo)"] <--> Worker
-    GCal["Google Calendar API (直近1週間予定)"] --> Worker
-    Worker -->|"Webhook 送信（はまらむさん）"| Discord["Discord"]
+sequenceDiagram
+    participant Cron as Cron Triggers
+    participant Worker as Cloudflare Workers
+    participant API as Google API / 気象・外部API
+    participant KV as Cloudflare KV
+    participant Discord as Discord (Webhook / ボタン)
+
+    Cron->>Worker: scheduled イベント発火
+    Worker->>API: カレンダー予定・全件Todo・天気などを取得
+    API-->>Worker: 取得データ
+    Worker->>Discord: Webhook で整形済み通知を送信
+
+    Discord->>Worker: ボタン押下 (達成 / スキップ / ニュース評価)
+    Worker->>KV: 状態・ご褒美・嗜好データを読み書き
+    Worker-->>Discord: メッセージ更新 (type 7)
 ```
-
-## 最新の構成・運用ルール
-
-- **Dify 排除と直接 API 連携:** Dify や Discord インタラクティブボタンは使わず、Cloudflare Workers から各 API（WeatherAPI・Google Tasks API・Google Calendar API）を直接呼び出し、`DISCORD_WEBHOOK_URL` へ投稿する純粋な構成に一本化しています。
-- **朝ブリーフィング（`morningBriefing.ts`）と夜の天気通知（`weather.ts`）の体裁統一:**
-  - 挨拶文（朝・夜それぞれの日付/曜日入り案内）と先頭メッセージのみのユーザーメンション（`allowed_mentions` 制御）を採用しています。
-  - 天気予報は固定幅テーブル（```` ```text ````）と降水確率連動の絵文字（`getWeatherEmoji`）で整形し、表の直下に傘・洗濯/部屋干しコメントを配置しています。
-- **Google Tasks の扱いと運用ルール:**
-  - ストレッチリスト（`STRETCH_LIST_ID`）は前日未達成分の整理と当日（09:00〜23:00）の登録を行い、通常 Todo 一覧からは除外します。
-  - 「マイタスク」「デフォルトリスト」などの既定リストは `[リスト名]` 接頭辞を省略し、それ以外のリストは `[リスト名]` を付与します。
-  - Google Tasks API の `due` には開始日側の値が反映される挙動を踏まえ、「タスクの開始日に実際の期限を入力する」運用としています。
-  - 未完了 Todo は期間制限を設けず全件取得し、期限超過・本日期限・3日以内・それ以降（日付順）・期限なしの順で整形して配信します。
-- **Cron スケジュール整理:** 朝ブリーフィング（UTC `22:00` ＝ JST `07:00`）や夜の天気通知（UTC `11:00` ＝ JST `20:00`）などの役割を整理し、重複発火を防ぐ構成にしています。
 
 ## 設計メモ・今後追記したい項目
 
-- 本番反映前のテスト用エンドポイント（`/test-morning` など）の整理と Cron 間隔の最終確認
-- 長文分割時のチャンク境界（1900文字上限・コードブロック維持）の運用確認
-- Google OAuth リフレッシュトークンの更新手順やエラー通知の強化
+- Cron スケジュールの重複整理と JST 実行タイミングの最終確認
+- 固定幅テーブルの文字幅崩れを防ぐ表示フォーマットの維持
+- ストレッチご褒美やニュースフィードバックの KV キー運用ルール
 
 ## 更新履歴
 
-- **2026-12**: ストレッチご褒美の生成を Cloudflare Workers へ移管（直近2時間の未通知ニュース＋旅レポ文面フォールバックに変更）
-- **2026-12**: `morningBriefing.ts` と `weather.ts` を Dify・ボタン非依存の Discord Webhook 構成へ一本化。挨拶文の追加、固定幅天気テーブルとコメント順の統一、デフォルトリスト接頭辞の省略、Todo の全件取得化、および「開始日に期限を入力する」運用に合わせてドキュメントを更新
+- **2026-12**: 朝ブリーフィング・夜天気通知を純粋な Cloudflare Workers ＋ Discord Webhook 実装に統一し、Todo を未完了全件取得へ変更
+- **2026-12**: ストレッチ通知の達成時ご褒美を更新
