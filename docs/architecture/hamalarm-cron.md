@@ -4,37 +4,40 @@
 
 ## 概要と目的
 
-- **主な役割:** 定期スケジュール通知、Google Tasks 連携、Discord ボタンによる完了・操作処理、ストレッチ達成時のご褒美メッセージ配信
-- **構成要素:** Cloudflare Cron Triggers / Cloudflare Workers / Google Tasks API / Discord Bot API / KV（`CHAT_MEMORY`）/ RSS Feeds
+- **主な役割:** 朝ブリーフィング（天気・傘/洗濯コメント・ストレッチ集計/登録・1週間予定・未完了Todo全件）および夜の天気通知の配信、Google Tasks / Google Calendar API 連携
+- **構成要素:** Cloudflare Cron Triggers / Cloudflare Workers / Google Tasks API / Google Calendar API / WeatherAPI / Discord Webhook API
 
 ## 処理フロー
 
 ```mermaid
 flowchart LR
-    Cron["Cloudflare Cron Triggers"] --> Worker["Workers (handleTasks.ts)"]
-    GTasks["Google Tasks API"] <--> Worker
-    RSS["RSS Feeds (直近2時間ニュース)"] --> Worker
-    KV["KV (NEWS_SEEN_IDS / HEALTH_TRAVEL_STATE)"] <--> Worker
-    Worker -->|"通知 + ボタン送信"| Discord["Discord"]
-    Discord -->|"ボタン押下 (Interaction)"| Worker
-    Worker -->|"完了反映 / ご褒美表示"| Discord
+    Cron["Cloudflare Cron Triggers"] --> Worker["Workers (morningBriefing.ts / weather.ts)"]
+    Weather["WeatherAPI (12時間予報)"] --> Worker
+    GTasks["Google Tasks API (ストレッチ・未完了Todo)"] <--> Worker
+    GCal["Google Calendar API (直近1週間予定)"] --> Worker
+    Worker -->|"Webhook 送信（はまらむさん）"| Discord["Discord"]
 ```
 
-## ストレッチご褒美の仕組み（Dify 削減対応）
+## 最新の構成・運用ルール
 
-Dify Cloud の利用制限（50 RPM / 月間 500 App Runs）に対応するため、ストレッチ達成時のご褒美生成は Dify を使わず Cloudflare Workers（`handleTasks.ts`）側で完結させる構成にしています（App Runs 消費 0 回）。
-
-- **直近2時間の未通知ニュースを優先:** ストレッチ通知時に RSS フィードを取得し、現在時刻から2時間以内かつ `NEWS_SEEN_IDS` に含まれない未通知記事から1件を選定して整形・保存します。
-- **該当なし時は旅レポ文面へフォールバック:** 直近2時間に未通知記事がない場合は、KV（`HEALTH_TRAVEL_STATE`）の現在地・ルート進行状況・残り距離・周辺メモを使ったローカル文面を生成します。
-- **直接 API 連携の方針:** カレンダーや Todo の参照・追加など定型操作も、制限やレイテンシを抑えるために外部ワークフローを介さず API を直接叩く設計を基本とします。
+- **Dify 排除と直接 API 連携:** Dify や Discord インタラクティブボタンは使わず、Cloudflare Workers から各 API（WeatherAPI・Google Tasks API・Google Calendar API）を直接呼び出し、`DISCORD_WEBHOOK_URL` へ投稿する純粋な構成に一本化しています。
+- **朝ブリーフィング（`morningBriefing.ts`）と夜の天気通知（`weather.ts`）の体裁統一:**
+  - 挨拶文（朝・夜それぞれの日付/曜日入り案内）と先頭メッセージのみのユーザーメンション（`allowed_mentions` 制御）を採用しています。
+  - 天気予報は固定幅テーブル（```` ```text ````）と降水確率連動の絵文字（`getWeatherEmoji`）で整形し、表の直下に傘・洗濯/部屋干しコメントを配置しています。
+- **Google Tasks の扱いと運用ルール:**
+  - ストレッチリスト（`STRETCH_LIST_ID`）は前日未達成分の整理と当日（09:00〜23:00）の登録を行い、通常 Todo 一覧からは除外します。
+  - 「マイタスク」「デフォルトリスト」などの既定リストは `[リスト名]` 接頭辞を省略し、それ以外のリストは `[リスト名]` を付与します。
+  - Google Tasks API の `due` には開始日側の値が反映される挙動を踏まえ、「タスクの開始日に実際の期限を入力する」運用としています。
+  - 未完了 Todo は期間制限を設けず全件取得し、期限超過・本日期限・3日以内・それ以降（日付順）・期限なしの順で整形して配信します。
+- **Cron スケジュール整理:** 朝ブリーフィング（UTC `22:00` ＝ JST `07:00`）や夜の天気通知（UTC `11:00` ＝ JST `20:00`）などの役割を整理し、重複発火を防ぐ構成にしています。
 
 ## 設計メモ・今後追記したい項目
 
-- 通知スケジュール（朝7時の日次タスク登録・集計、ストレッチ通知など時間帯ごとの役割分担）
-- Discord ボタン押下時のアクション定義（完了・スキップ・ご褒美表示など）
-- Google Tasks との同期仕様や OAuth トークン・スコープ管理のポイント
-- Google Calendar / Tasks 直接操作コマンドの追加仕様
+- 本番反映前のテスト用エンドポイント（`/test-morning` など）の整理と Cron 間隔の最終確認
+- 長文分割時のチャンク境界（1900文字上限・コードブロック維持）の運用確認
+- Google OAuth リフレッシュトークンの更新手順やエラー通知の強化
 
 ## 更新履歴
 
-- **2026-12**: Dify 呼び出し削減のため、ストレッチご褒美の生成を Cloudflare Workers へ移管（直近2時間の未通知ニュース＋旅レポ文面フォールバックに変更）
+- **2026-12**: ストレッチご褒美の生成を Cloudflare Workers へ移管（直近2時間の未通知ニュース＋旅レポ文面フォールバックに変更）
+- **2026-12**: `morningBriefing.ts` と `weather.ts` を Dify・ボタン非依存の Discord Webhook 構成へ一本化。挨拶文の追加、固定幅天気テーブルとコメント順の統一、デフォルトリスト接頭辞の省略、Todo の全件取得化、および「開始日に期限を入力する」運用に合わせてドキュメントを更新
