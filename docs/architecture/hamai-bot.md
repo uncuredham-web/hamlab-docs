@@ -51,5 +51,6 @@ sequenceDiagram
 
 ## 更新履歴
 
+- **2026-12**: ストレッチ完了ボタン（`task_done_`）を `type: 6`＋`ctx.waitUntil` 応答に改善し、ご褒美ニュースの HTML タグ除去を追加
 - **2026-12**: 「予定＆タスク確認」の上位1〜5番タスクに完了ボタン（`tdone:`・KV 紐づけ・Google Tasks 完了更新・メッセージへの「完了済み」追記）を追加
 - **2026-12**: `/menu` コマンドと3ボタン（予定登録・タスク登録・予定＆タスク確認）、および Google Tasks / Calendar 直接登録モーダル（`taskEventModal.ts`・`scheduleTodoCheck.ts`）を追加
